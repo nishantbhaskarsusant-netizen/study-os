@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <title>Elite Study Command Center v5.0</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --bg: #050508; --card: #121217; --primary: #00f2ff; --accent: #7000ff; --text: #ffffff; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; }
+        
+        .main-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; max-width: 1300px; margin: auto; }
+        .glass { background: var(--card); border: 1px solid #2d2d35; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        
+        h1 { background: linear-gradient(90deg, #00f2ff, #7000ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; font-size: 28px; }
+        
+        /* Progress Grid */
+        .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .sub-card { border-left: 4px solid var(--primary); background: #1a1a22; padding: 15px; border-radius: 15px; }
+        
+        .controls { display: flex; gap: 10px; margin-top: 10px; }
+        .btn { border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 16px; }
+        .btn-plus { background: var(--primary); color: #000; }
+        .btn-minus { background: #333; color: #fff; }
+        
+        /* History & Logs */
+        .log-container { max-height: 250px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 10px; margin-top: 10px; }
+        .log-item { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #222; font-size: 13px; }
+        .log-date { color: var(--primary); font-family: monospace; }
+
+        /* Routine Table */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        td, th { padding: 12px 8px; text-align: left; border-bottom: 1px solid #222; }
+        .today-row { background: rgba(0, 242, 255, 0.15); border: 1px solid var(--primary); }
+
+        .big-stat { font-size: 40px; font-weight: bold; color: var(--primary); display: block; }
+    </style>
+</head>
+<body>
+
+<div class="main-layout">
+    <div class="left-col">
+        <div class="glass" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>STUDY MISSION: 120 DAYS</h1>
+                <p style="color:#666; margin:5px 0;">Track, Record, and Conquer.</p>
+            </div>
+            <div id="live-clock" style="font-size: 18px; font-weight: bold; color: var(--primary);">00:00:00</div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
+            <div class="glass" style="text-align: center;"><span class="big-stat" id="stat-pages">0</span><span style="font-size:10px; color:#888;">TOTAL PAGES</span></div>
+            <div class="glass" style="text-align: center;"><span class="big-stat" id="stat-percent">0%</span><span style="font-size:10px; color:#888;">COMPLETION</span></div>
+            <div class="glass" style="text-align: center;"><span class="big-stat" id="stat-days">0</span><span style="font-size:10px; color:#888;">DAYS ACTIVE</span></div>
+        </div>
+
+        <div class="sub-grid" id="subjects-ui"></div>
+
+        <div class="glass">
+            <h3>📅 Timeline History (Past Days)</h3>
+            <div class="log-container" id="history-ui"></div>
+        </div>
+    </div>
+
+    <div class="right-col">
+        <div class="glass" style="margin-bottom: 20px;">
+            <h3 style="margin-top:0;">Focus Timer</h3>
+            <div id="timer-ui" style="font-size: 45px; text-align: center; font-weight: bold; margin: 15px 0; color: #39ff14;">25:00</div>
+            <button class="btn btn-plus" style="width:100%" onclick="toggleTimer()">START SESSION</button>
+        </div>
+
+        <div class="glass">
+            <h3 style="margin-top:0;">Duty Protocol</h3>
+            <table id="routine-ui"></table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const config = [
+        { name: 'Geography', total: 100 },
+        { name: 'History', total: 80 },
+        { name: 'Civics', total: 73 },
+        { name: 'Economics', total: 43 }
+    ];
+
+    // LocalStorage se data load karna
+    let db = JSON.parse(localStorage.getItem('StudyData_v5')) || {
+        pages: { 'Geography': 0, 'History': 0, 'Civics': 0, 'Economics': 0 },
+        logs: {} // Date-wise records
+    };
+
+    function updatePage(name, change) {
+        const today = new Date().toLocaleDateString('en-GB'); // "DD/MM/YYYY" format
+        
+        // 1. Update Total Pages
+        let currentVal = db.pages[name];
+        let newVal = currentVal + change;
+        
+        if (newVal >= 0 && newVal <= config.find(s => s.name === name).total) {
+            db.pages[name] = newVal;
+            
+            // 2. Update Logs for today
+            if (!db.logs[today]) db.logs[today] = { 'Geography': 0, 'History': 0, 'Civics': 0, 'Economics': 0 };
+            db.logs[today][name] = (db.logs[today][name] || 0) + change;
+            if (db.logs[today][name] < 0) db.logs[today][name] = 0;
+
+            // Celebration if 100%
+            if (newVal === config.find(s => s.name === name).total && change > 0) {
+                confetti({ particleCount: 150, spread: 70 });
+            }
+
+            saveAndRefresh();
+        }
+    }
+
+    function saveAndRefresh() {
+        localStorage.setItem('StudyData_v5', JSON.stringify(db));
+        renderUI();
+    }
+
+    function renderUI() {
+        // Subjects Cards
+        let html = '';
+        let totalRead = 0;
+        config.forEach(s => {
+            let done = db.pages[s.name];
+            totalRead += done;
+            let p = (done / s.total) * 100;
+            html += `
+            <div class="sub-card">
+                <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                    <span>${s.name}</span>
+                    <span>${done}/${s.total}</span>
+                </div>
+                <div class="controls">
+                    <button class="btn btn-minus" onclick="updatePage('${s.name}', -1)">-</button>
+                    <button class="btn btn-plus" onclick="updatePage('${s.name}', 1)">+</button>
+                </div>
+                <div style="height:4px; background:#000; margin-top:10px; border-radius:10px;">
+                    <div style="width:${p}%; height:100%; background:var(--primary); transition:0.5s;"></div>
+                </div>
+            </div>`;
+        });
+        document.getElementById('subjects-ui').innerHTML = html;
+
+        // Stats
+        document.getElementById('stat-pages').innerText = totalRead;
+        document.getElementById('stat-percent').innerText = ((totalRead/296)*100).toFixed(1) + '%';
+        document.getElementById('stat-days').innerText = Object.keys(db.logs).length;
+
+        // History Logs (Sorting by date)
+        let logHtml = '';
+        Object.keys(db.logs).reverse().forEach(date => {
+            let entry = db.logs[date];
+            let summary = Object.entries(entry).filter(([n, v]) => v > 0).map(([n, v]) => `${n}: ${v}`).join(' | ');
+            if(summary) {
+                logHtml += `<div class="log-item"><span class="log-date">${date}</span> <span>${summary}</span></div>`;
+            }
+        });
+        document.getElementById('history-ui').innerHTML = logHtml || '<p style="color:#444; text-align:center;">No history recorded yet.</p>';
+    }
+
+    // Timer & Clock Logic
+    function startClock() {
+        setInterval(() => {
+            document.getElementById('live-clock').innerText = new Date().toLocaleTimeString();
+        }, 1000);
+        
+        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const routine = {
+            'Monday': ['Geo', 'His', 'Civ'], 'Tuesday': ['Geo', 'His', 'Civ'],
+            'Wednesday': ['Geo', 'His', 'Eco'], 'Thursday': ['Geo', 'His', 'Civ'],
+            'Friday': ['Geo', 'His', 'Eco'], 'Saturday': ['Geo', 'Civ', 'Eco'],
+            'Sunday': ['Revision', 'Recap', 'Relax']
+        };
+        let today = days[new Date().getDay()];
+        let rHtml = '<tr><th>Day</th><th>Tasks</th></tr>';
+        days.forEach(d => {
+            rHtml += `<tr class="${d === today ? 'today-row' : ''}"><td><b>${d}</b></td><td>${routine[d].join(', ')}</td></tr>`;
+        });
+        document.getElementById('routine-ui').innerHTML = rHtml;
+    }
+
+    let timer;
+    function toggleTimer() {
+        if(timer) { clearInterval(timer); timer = null; }
+        else {
+            let s = 1500;
+            timer = setInterval(() => {
+                s--;
+                let m = Math.floor(s/60);
+                let sec = s%60;
+                document.getElementById('timer-ui').innerText = `${m}:${sec<10?'0':''}${sec}`;
+                if(s<=0) clearInterval(timer);
+            }, 1000);
+        }
+    }
+
+    // Pehli baar UI chalanek liye
+    startClock();
+    renderUI();
+</script>
+
+</body>
+</html>
