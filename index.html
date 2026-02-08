@@ -2,44 +2,55 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <title>Elite Study Command Center v5.0</title>
+    <title>Elite Study Command Center v6.0</title>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
     <style>
-        :root { --bg: #050508; --card: #121217; --primary: #00f2ff; --accent: #7000ff; --text: #ffffff; }
+        :root { --bg: #050508; --card: #121217; --primary: #00f2ff; --accent: #7000ff; --text: #ffffff; --correct: #39ff14; --wrong: #ff4d4d; }
         body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; }
         
         .main-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; max-width: 1300px; margin: auto; }
-        .glass { background: var(--card); border: 1px solid #2d2d35; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .glass { background: var(--card); border: 1px solid #2d2d35; border-radius: 20px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); margin-bottom: 20px; }
         
         h1 { background: linear-gradient(90deg, #00f2ff, #7000ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0; font-size: 28px; }
-        
-        /* Progress Grid */
+        h3 { color: var(--primary); border-bottom: 1px solid #333; padding-bottom: 10px; margin-top: 0; }
+
+        /* Stats & Tracker Styles */
         .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
         .sub-card { border-left: 4px solid var(--primary); background: #1a1a22; padding: 15px; border-radius: 15px; }
-        
         .controls { display: flex; gap: 10px; margin-top: 10px; }
-        .btn { border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 16px; }
-        .btn-plus { background: var(--primary); color: #000; }
+        .btn { border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; font-size: 16px; transition: 0.2s; }
+        .btn-plus { background: var(--primary); color: #000; box-shadow: 0 0 10px rgba(0, 242, 255, 0.3); }
         .btn-minus { background: #333; color: #fff; }
-        
-        /* History & Logs */
-        .log-container { max-height: 250px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 10px; margin-top: 10px; }
-        .log-item { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #222; font-size: 13px; }
-        .log-date { color: var(--primary); font-family: monospace; }
+        .btn-plus:hover { transform: scale(1.05); }
 
-        /* Routine Table */
+        /* PRACTICE ZONE STYLES (NEW) */
+        .folder-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .folder { background: #000; border: 1px solid #333; padding: 20px; border-radius: 15px; text-align: center; cursor: pointer; transition: 0.3s; font-weight: bold; }
+        .folder:hover { border-color: var(--primary); box-shadow: 0 0 15px var(--primary); }
+        
+        .search-bar { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--primary); background: #000; color: white; margin-bottom: 15px; box-sizing: border-box; }
+        
+        .q-card { background: #1a1a22; padding: 15px; border-radius: 15px; margin-bottom: 15px; border-left: 4px solid var(--accent); }
+        .opt { display: block; padding: 10px; background: #25252b; margin-top: 8px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+        .opt:hover { border-color: var(--primary); }
+        .opt.correct { background: rgba(57, 255, 20, 0.2); border-color: var(--correct); }
+        .opt.wrong { background: rgba(255, 77, 77, 0.2); border-color: var(--wrong); }
+        .exp { margin-top: 10px; padding: 10px; background: rgba(0, 242, 255, 0.1); border-radius: 8px; display: none; color: var(--primary); font-size: 14px; }
+        .f-card { background: var(--accent); min-height: 100px; border-radius: 15px; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; cursor: pointer; margin-bottom: 10px; font-weight: bold; font-size: 18px; }
+
+        /* Logs & Tables */
+        .log-container { max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 10px; padding: 10px; }
+        .log-item { display: flex; justify-content: space-between; padding: 8px; border-bottom: 1px solid #222; font-size: 13px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
         td, th { padding: 12px 8px; text-align: left; border-bottom: 1px solid #222; }
-        .today-row { background: rgba(0, 242, 255, 0.15); border: 1px solid var(--primary); }
-
-        .big-stat { font-size: 40px; font-weight: bold; color: var(--primary); display: block; }
+        .big-stat { font-size: 36px; font-weight: bold; color: var(--primary); display: block; }
     </style>
 </head>
 <body>
 
 <div class="main-layout">
     <div class="left-col">
-        <div class="glass" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="glass" style="display: flex; justify-content: space-between; align-items: center;">
             <div>
                 <h1>STUDY MISSION: 120 DAYS</h1>
                 <p style="color:#666; margin:5px 0;">Track, Record, and Conquer.</p>
@@ -48,157 +59,220 @@
         </div>
 
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px;">
-            <div class="glass" style="text-align: center;"><span class="big-stat" id="stat-pages">0</span><span style="font-size:10px; color:#888;">TOTAL PAGES</span></div>
-            <div class="glass" style="text-align: center;"><span class="big-stat" id="stat-percent">0%</span><span style="font-size:10px; color:#888;">COMPLETION</span></div>
-            <div class="glass" style="text-align: center;"><span class="big-stat" id="stat-days">0</span><span style="font-size:10px; color:#888;">DAYS ACTIVE</span></div>
+            <div class="glass" style="text-align: center; margin-bottom:0;"><span class="big-stat" id="stat-pages">0</span><span style="font-size:10px; color:#888;">TOTAL PAGES</span></div>
+            <div class="glass" style="text-align: center; margin-bottom:0;"><span class="big-stat" id="stat-percent">0%</span><span style="font-size:10px; color:#888;">COMPLETION</span></div>
+            <div class="glass" style="text-align: center; margin-bottom:0;"><span class="big-stat" id="stat-days">0</span><span style="font-size:10px; color:#888;">DAYS ACTIVE</span></div>
         </div>
 
-        <div class="sub-grid" id="subjects-ui"></div>
+        <div class="sub-grid" id="subjects-ui" style="margin-top:0;"></div>
+
+        <div class="glass" id="practice-box">
+            <h3 style="display:flex; justify-content:space-between;">🎯 PRACTICE ARENA <button class="btn" style="width:auto; padding:5px 10px; background:#333; color:white;" onclick="resetPractice()">🏠 Home</button></h3>
+            <div id="practice-content">
+                </div>
+        </div>
 
         <div class="glass">
-            <h3>📅 Timeline History (Past Days)</h3>
+            <h3>📅 Timeline History</h3>
             <div class="log-container" id="history-ui"></div>
         </div>
     </div>
 
     <div class="right-col">
-        <div class="glass" style="margin-bottom: 20px;">
-            <h3 style="margin-top:0;">Focus Timer</h3>
+        <div class="glass">
+            <h3>Focus Timer</h3>
             <div id="timer-ui" style="font-size: 45px; text-align: center; font-weight: bold; margin: 15px 0; color: #39ff14;">25:00</div>
             <button class="btn btn-plus" style="width:100%" onclick="toggleTimer()">START SESSION</button>
         </div>
 
         <div class="glass">
-            <h3 style="margin-top:0;">Duty Protocol</h3>
+            <h3>Duty Protocol</h3>
             <table id="routine-ui"></table>
         </div>
     </div>
 </div>
 
 <script>
+    // --- 1. CONFIGURATION & DATA ---
     const config = [
-        { name: 'Geography', total: 100 },
-        { name: 'History', total: 80 },
-        { name: 'Civics', total: 73 },
-        { name: 'Economics', total: 43 }
+        { name: 'Geography', total: 100, s: 81, e: 180 },
+        { name: 'History', total: 80, s: 1, e: 80 },
+        { name: 'Civics', total: 73, s: 225, e: 274 },
+        { name: 'Economics', total: 43, s: 181, e: 224 }
     ];
 
-    // LocalStorage se data load karna
-    let db = JSON.parse(localStorage.getItem('StudyData_v5')) || {
+    // DATA ZONE (Civics Page 225 Included)
+    const practiceData = {
+        'Civics': {
+            'Page 225': {
+                mcq: [
+                    { q: "1773 के रेगुलेटिंग एक्ट के तहत बंगाल के प्रथम गवर्नर जनरल कौन थे?", a: "लॉर्ड वारेन हेस्टिंग्स", o: ["लॉर्ड क्लाइव", "लॉर्ड वारेन हेस्टिंग्स", "लॉर्ड कार्नवालिस", "लॉर्ड डलहौजी"], e: "इसी एक्ट से बंगाल के गवर्नर को गवर्नर जनरल बनाया गया।" },
+                    { q: "कलकत्ता में सुप्रीम कोर्ट की स्थापना किस वर्ष हुई थी?", a: "1774 ई.", o: ["1773", "1774", "1784", "1793"], e: "1773 रेगुलेटिंग एक्ट के तहत 1774 में स्थापना हुई।" },
+                    { q: "बोर्ड ऑफ कंट्रोलर की स्थापना किस एक्ट से हुई?", a: "1784 का पिट्स इंडिया एक्ट", o: ["1773 एक्ट", "1781 एक्ट", "1784 एक्ट", "1813 एक्ट"], e: "यह दोहरे प्रशासन की शुरुआत थी।" },
+                    { q: "भारत के प्रथम गवर्नर जनरल कौन थे?", a: "लॉर्ड विलियम बेंटिक", o: ["वारेन हेस्टिंग्स", "विलियम बेंटिक", "कैनिंग", "मैकाले"], e: "1833 चार्टर अधिनियम द्वारा इन्हें भारत का G.G. बनाया गया।" },
+                    { q: "भारत का शासन कंपनी से क्राउन को कब मिला?", a: "1858 ई.", o: ["1853", "1858", "1861", "1892"], e: "1857 की क्रांति के बाद शासन कंपनी से छीन लिया गया।" },
+                    { q: "प्रथम विधि सदस्य के रूप में किसे नियुक्त किया गया?", a: "लॉर्ड मैकाले", o: ["बेंटिक", "मैकाले", "कैनिंग", "हेस्टिंग्स"], e: "1833 के चार्टर एक्ट के तहत मैकाले चौथे सदस्य बने।" },
+                    { q: "किस एक्ट ने कंपनी के व्यापारिक अधिकार को पूर्णतः समाप्त कर दिया?", a: "1833 का चार्टर अधिनियम", o: ["1813", "1833", "1853", "1858"], e: "अब कंपनी का कार्य केवल शासन करना रह गया।" },
+                    { q: "किस एक्ट के तहत ईसाई पादरियों को भारत आने की आज्ञा मिली?", a: "1813 का चार्टर अधिनियम", o: ["1793", "1813", "1833", "1853"], e: "धर्म प्रचार की छूट दी गई।" },
+                    { q: "भारत में दास प्रथा को विधि विरुद्ध कब घोषित किया गया?", a: "1843 ई.", o: ["1833", "1843", "1853", "1858"], e: "1833 के चार्टर एक्ट के निर्देशानुसार।" },
+                    { q: "भारत के प्रथम वायसराय कौन बने?", a: "लॉर्ड कैनिंग", o: ["डलहौजी", "कैनिंग", "रिपन", "लिटन"], e: "1858 के अधिनियम द्वारा पदनाम बदला गया।" }
+                ],
+                flash: [
+                    { q: "SC कलकत्ता के प्रथम मुख्य न्यायाधीश?", a: "सर एलिजाह इम्पे" },
+                    { q: "ईसाई पादरियों का आगमन?", a: "1813 का चार्टर" },
+                    { q: "प्रथम वायसराय?", a: "लॉर्ड कैनिंग" },
+                    { q: "मुगल सम्राट पद का अंत?", a: "1858 अधिनियम" },
+                    { q: "राज्य सचिव का पद बना?", a: "1858 अधिनियम" }
+                ]
+            }
+        }
+    };
+
+    // --- 2. TRACKER LOGIC ---
+    let db = JSON.parse(localStorage.getItem('StudyData_v6')) || {
         pages: { 'Geography': 0, 'History': 0, 'Civics': 0, 'Economics': 0 },
-        logs: {} // Date-wise records
+        logs: {}
     };
 
     function updatePage(name, change) {
-        const today = new Date().toLocaleDateString('en-GB'); // "DD/MM/YYYY" format
-        
-        // 1. Update Total Pages
+        const today = new Date().toLocaleDateString('en-GB');
         let currentVal = db.pages[name];
         let newVal = currentVal + change;
-        
         if (newVal >= 0 && newVal <= config.find(s => s.name === name).total) {
             db.pages[name] = newVal;
-            
-            // 2. Update Logs for today
             if (!db.logs[today]) db.logs[today] = { 'Geography': 0, 'History': 0, 'Civics': 0, 'Economics': 0 };
             db.logs[today][name] = (db.logs[today][name] || 0) + change;
             if (db.logs[today][name] < 0) db.logs[today][name] = 0;
-
-            // Celebration if 100%
-            if (newVal === config.find(s => s.name === name).total && change > 0) {
-                confetti({ particleCount: 150, spread: 70 });
-            }
-
+            if (newVal === config.find(s => s.name === name).total && change > 0) confetti({ particleCount: 150, spread: 70 });
             saveAndRefresh();
         }
     }
 
     function saveAndRefresh() {
-        localStorage.setItem('StudyData_v5', JSON.stringify(db));
+        localStorage.setItem('StudyData_v6', JSON.stringify(db));
         renderUI();
     }
 
     function renderUI() {
         // Subjects Cards
-        let html = '';
-        let totalRead = 0;
+        let html = ''; let totalRead = 0;
         config.forEach(s => {
-            let done = db.pages[s.name];
-            totalRead += done;
+            let done = db.pages[s.name]; totalRead += done;
             let p = (done / s.total) * 100;
             html += `
             <div class="sub-card">
-                <div style="display:flex; justify-content:space-between; font-weight:bold;">
-                    <span>${s.name}</span>
-                    <span>${done}/${s.total}</span>
-                </div>
+                <div style="display:flex; justify-content:space-between; font-weight:bold;"><span>${s.name}</span><span>${done}/${s.total}</span></div>
                 <div class="controls">
                     <button class="btn btn-minus" onclick="updatePage('${s.name}', -1)">-</button>
                     <button class="btn btn-plus" onclick="updatePage('${s.name}', 1)">+</button>
                 </div>
-                <div style="height:4px; background:#000; margin-top:10px; border-radius:10px;">
-                    <div style="width:${p}%; height:100%; background:var(--primary); transition:0.5s;"></div>
-                </div>
+                <div style="height:4px; background:#000; margin-top:10px; border-radius:10px;"><div style="width:${p}%; height:100%; background:var(--primary); transition:0.5s;"></div></div>
             </div>`;
         });
         document.getElementById('subjects-ui').innerHTML = html;
-
-        // Stats
         document.getElementById('stat-pages').innerText = totalRead;
         document.getElementById('stat-percent').innerText = ((totalRead/296)*100).toFixed(1) + '%';
         document.getElementById('stat-days').innerText = Object.keys(db.logs).length;
 
-        // History Logs (Sorting by date)
+        // Logs
         let logHtml = '';
         Object.keys(db.logs).reverse().forEach(date => {
             let entry = db.logs[date];
             let summary = Object.entries(entry).filter(([n, v]) => v > 0).map(([n, v]) => `${n}: ${v}`).join(' | ');
-            if(summary) {
-                logHtml += `<div class="log-item"><span class="log-date">${date}</span> <span>${summary}</span></div>`;
-            }
+            if(summary) logHtml += `<div class="log-item"><span class="log-date">${date}</span> <span>${summary}</span></div>`;
         });
         document.getElementById('history-ui').innerHTML = logHtml || '<p style="color:#444; text-align:center;">No history recorded yet.</p>';
     }
 
-    // Timer & Clock Logic
-    function startClock() {
-        setInterval(() => {
-            document.getElementById('live-clock').innerText = new Date().toLocaleTimeString();
-        }, 1000);
-        
-        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        const routine = {
-            'Monday': ['Geo', 'His', 'Civ'], 'Tuesday': ['Geo', 'His', 'Civ'],
-            'Wednesday': ['Geo', 'His', 'Eco'], 'Thursday': ['Geo', 'His', 'Civ'],
-            'Friday': ['Geo', 'His', 'Eco'], 'Saturday': ['Geo', 'Civ', 'Eco'],
-            'Sunday': ['Revision', 'Recap', 'Relax']
-        };
-        let today = days[new Date().getDay()];
-        let rHtml = '<tr><th>Day</th><th>Tasks</th></tr>';
-        days.forEach(d => {
-            rHtml += `<tr class="${d === today ? 'today-row' : ''}"><td><b>${d}</b></td><td>${routine[d].join(', ')}</td></tr>`;
+    // --- 3. PRACTICE LOGIC (NEW DABBA) ---
+    let curSub = ''; let curPage = '';
+
+    function resetPractice() {
+        let html = '<div class="folder-grid">';
+        config.forEach(s => {
+            html += `<div class="folder" onclick="loadPages('${s.name}', ${s.s}, ${s.e})">${s.name}</div>`;
         });
-        document.getElementById('routine-ui').innerHTML = rHtml;
+        html += '</div>';
+        document.getElementById('practice-content').innerHTML = html;
     }
 
+    function loadPages(sub, s, e) {
+        curSub = sub;
+        let html = `<input type="text" id="pSearch" class="search-bar" placeholder="🔍 Search Page (e.g., 225)..." onkeyup="filterP()">
+        <div class="folder-grid" id="pGrid">`;
+        for(let i=s; i<=e; i++) {
+            html += `<div class="folder p-item" onclick="loadChoice('Page ${i}')">Page ${i}</div>`;
+        }
+        html += '</div>';
+        document.getElementById('practice-content').innerHTML = html;
+    }
+
+    function filterP() {
+        let val = document.getElementById('pSearch').value.toLowerCase();
+        document.querySelectorAll('.p-item').forEach(el => {
+            el.style.display = el.innerText.toLowerCase().includes(val) ? 'block' : 'none';
+        });
+    }
+
+    function loadChoice(page) {
+        curPage = page;
+        let html = `<h4 style="text-align:center; color:white;">${curSub} : ${curPage}</h4>
+        <div class="folder-grid">
+            <div class="folder" style="background:var(--primary); color:black;" onclick="startActivity('mcq')">📝 MCQ</div>
+            <div class="folder" style="background:var(--accent); color:white;" onclick="startActivity('flash')">🎴 Flashcards</div>
+        </div>`;
+        document.getElementById('practice-content').innerHTML = html;
+    }
+
+    function startActivity(type) {
+        const data = (practiceData[curSub] && practiceData[curSub][curPage]) ? practiceData[curSub][curPage] : { mcq: [], flash: [] };
+        let html = `<h4 style="text-align:center; color:white;">${curSub} : ${curPage} (${type.toUpperCase()})</h4>`;
+        
+        if(type === 'mcq') {
+            if(data.mcq.length === 0) html += '<p style="text-align:center; color:#666;">Data Loading...</p>';
+            data.mcq.forEach((m, i) => {
+                html += `<div class="q-card"><p><b>Q${i+1}:</b> ${m.q}</p>
+                ${m.o.map(opt => `<span class="opt" onclick="checkAns(this, '${m.a}', ${i})">${opt}</span>`).join('')}
+                <div id="e-${i}" class="exp">✅ Correct: ${m.a}<br>${m.e}</div></div>`;
+            });
+        } else {
+            if(data.flash.length === 0) html += '<p style="text-align:center; color:#666;">Data Loading...</p>';
+            data.flash.forEach(f => {
+                html += `<div class="f-card" onclick="this.innerText=(this.innerText==='${f.q}'?'${f.a}':'${f.q}')">${f.q}</div>`;
+            });
+        }
+        document.getElementById('practice-content').innerHTML = html;
+    }
+
+    function checkAns(el, ans, id) {
+        if(el.innerText === ans) { el.classList.add('correct'); confetti({ particleCount: 30 }); }
+        else { el.classList.add('wrong'); }
+        document.getElementById(`e-${id}`).style.display = 'block';
+    }
+
+    // --- 4. TIMER & CLOCK ---
+    function startClock() {
+        setInterval(() => { document.getElementById('live-clock').innerText = new Date().toLocaleTimeString(); }, 1000);
+        const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const routine = { 'Monday': ['Geo', 'His', 'Civ'], 'Tuesday': ['Geo', 'His', 'Civ'], 'Wednesday': ['Geo', 'His', 'Eco'], 'Thursday': ['Geo', 'His', 'Civ'], 'Friday': ['Geo', 'His', 'Eco'], 'Saturday': ['Geo', 'Civ', 'Eco'], 'Sunday': ['Revision', 'Relax'] };
+        let today = days[new Date().getDay()];
+        let rHtml = '<tr><th>Day</th><th>Tasks</th></tr>';
+        days.forEach(d => { rHtml += `<tr class="${d === today ? 'today-row' : ''}" style="${d===today?'color:var(--primary)':''}"><td><b>${d}</b></td><td>${routine[d].join(', ')}</td></tr>`; });
+        document.getElementById('routine-ui').innerHTML = rHtml;
+    }
     let timer;
     function toggleTimer() {
         if(timer) { clearInterval(timer); timer = null; }
         else {
             let s = 1500;
-            timer = setInterval(() => {
-                s--;
-                let m = Math.floor(s/60);
-                let sec = s%60;
-                document.getElementById('timer-ui').innerText = `${m}:${sec<10?'0':''}${sec}`;
-                if(s<=0) clearInterval(timer);
-            }, 1000);
+            timer = setInterval(() => { s--; document.getElementById('timer-ui').innerText = `${Math.floor(s/60)}:${(s%60)<10?'0':''}${s%60}`; if(s<=0) clearInterval(timer); }, 1000);
         }
     }
 
-    // Pehli baar UI chalanek liye
+    // INIT
     startClock();
     renderUI();
+    resetPractice();
 </script>
 
 </body>
